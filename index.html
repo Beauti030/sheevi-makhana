@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheevi Makhana Co.</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">SHEEVI</div>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Shop</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+    </nav>
+
+    <div class="cart-icon" onclick="showCartPage()">
+        🛒 <span id="cartCount">0</span>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Premium Roasted Makhana</h1>
+<p>Luxury snacking experience for modern lifestyles</p>
+    <button>Shop Now</button>
+</section>
+
+<section class="products">
+    <h2>Our Products</h2>
+
+    <div class="product-card">
+        <h3>Classic Roasted</h3>
+        <p>Light & crunchy goodness</p>
+        <span>₹199</span>
+        <button class="add-to-cart" onclick="addToCart('Classic Roasted', 199)">
+    Add to Cart
+</button>
+    </div>
+
+    <div class="product-card">
+        <h3>Peri Peri Spice</h3>
+        <p>Bold & flavorful</p>
+        <span>₹229</span>
+        <button class="add-to-cart" onclick="addToCart('Peri Peri Spice', 229)">
+    Add to Cart
+</button>
+    </div>
+
+    <div class="product-card">
+        <h3>Himalayan Salt</h3>
+        <p>Simple & premium</p>
+        <span>₹209</span>
+        <button class="add-to-cart" onclick="addToCart('Himalayan Salt', 209)">
+    Add to Cart
+</button>
+    </div>
+</section>
+
+<section id="cartPage" style="padding:50px; display:none;">
+    <h2>Your Cart</h2>
+
+    <div id="cartItems">
+        <!-- Products will appear here -->
+    </div>
+
+    <h3 id="totalPrice">Total: ₹0</h3>
+
+    <button onclick="goToCheckout()">Proceed to Checkout</button>
+</section>
+
+<section id="checkoutPage" style="padding:50px; display:none;">
+    <h2>Checkout</h2>
+
+    <input type="text" id="name" placeholder="Your Name"><br><br>
+    <input type="text" id="address" placeholder="Address"><br><br>
+    <input type="text" id="phone" placeholder="Phone"><br><br>
+
+    <button onclick="payNow()">Pay Now</button>
+</section>
+
+<footer>
+    <p>© 2026 Sheevi Makhana Co. | All Rights Reserved</p>
+</footer>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+let cart = [];
+function payNow() {
+    var options = {
+        "key": "rzp_test_xxxxxxxxx",
+        "amount": getTotalAmount() * 100,
+        "currency": "INR",
+        "name": "Sheevi Makhana",
+        "description": "Order Payment",
+        "handler": function (response){
+            saveOrder();
+            alert("✅ Payment Successful!");
+        }
+    };
+
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+}
+
+function addToCart(name, price) {
+    cart.push({ name, price });
+    updateCart();
+}
+
+function updateCart() {
+    document.getElementById("cartCount").innerText = cart.length;
+
+    let items = "";
+    let total = 0;
+
+    cart.forEach(item => {
+        items += `<p>${item.name} - ₹${item.price}</p>`;
+        total += item.price;
+    });
+
+    document.getElementById("cartItems").innerHTML = items;
+    document.getElementById("totalPrice").innerText = "Total: ₹" + total;
+}
+
+function getTotalAmount() {
+    let total = 0;
+    cart.forEach(item => total += item.price);
+    return total;
+}
+
+// ✅ FIX: Scroll to cart
+function showCartPage() {
+    document.getElementById("cartPage").style.display = "block";
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+// ✅ NEW: Open checkout
+function goToCheckout() {
+    document.getElementById("checkoutPage").style.display = "block";
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+// ✅ NEW: Place order
+function saveOrder() {
+    let name = document.getElementById("name").value;
+    let address = document.getElementById("address").value;
+    let phone = document.getElementById("phone").value;
+
+    if(name === "" || address === "" || phone === "") {
+        alert("Please fill all details!");
+        return;
+    }
+
+    alert("🎉 Order Saved Successfully!");
+
+    cart = [];
+    updateCart();
+
+    document.getElementById("checkoutPage").style.display = "none";
+}
+</script>
+</body>
+</html>
